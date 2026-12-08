@@ -1,0 +1,20 @@
+name: Daily Java C2C lead search
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *" # 08:30 India time (UTC+5:30)
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Search public recruiter posts
+        run: python main.py --hours 24 --output java_c2c_leads.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: java-c2c-leads-${{ github.run_id }}
+          path: java_c2c_leads.csv
